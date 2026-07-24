@@ -4,12 +4,18 @@ import numpy as np
 import sys
 import platform
 
+MODULATION_RATE = 16.0 # 8, 16, 32 are optimal
+MODULATION_DEPTH = 0.3 # 0 to ~0.5
+
+_modulation_phase = 0.0
+
 def callback(indata, outdata, frames, time, status):
     if status:
         print(status, file=sys.stderr)
-    # print(frames, time)
-    outdata[:] = indata * 1.0
-    
+    global _modulation_phase
+    _modulation_phase += MODULATION_RATE / 48000.0
+    modulation = 1.0 + MODULATION_DEPTH * np.sin(2 * np.pi * _modulation_phase)
+    outdata[:] = indata * modulation
 
 def main():
     if platform.system() != "Darwin":
