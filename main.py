@@ -11,6 +11,12 @@ def callback(indata, outdata, frames, time, status):
     
 
 def main():
+    try:
+        subprocess.run(["SwitchAudioSource"], capture_output=True, text=True)  # Ensure SwitchAudioSource is available
+    except FileNotFoundError:
+        print("SwitchAudioSource not found. Install it using Homebrew: `brew install switchaudio-osx`.")
+        return
+
     device = subprocess.run(["SwitchAudioSource", "-c"], capture_output=True, text=True).stdout.replace("\n", "")
 
     devices = subprocess.run(["SwitchAudioSource", "-a"], capture_output=True, text=True).stdout.split("\n")
@@ -24,7 +30,7 @@ def main():
     try:
         _ = subprocess.run(["SwitchAudioSource", "-s", blackhole_device], capture_output=True, text=True)
         with sd.Stream(
-            device=("BlackHole 2ch", device),
+            device=(blackhole_device, device),
             samplerate=48000,
             blocksize=512,
             dtype='float32',
