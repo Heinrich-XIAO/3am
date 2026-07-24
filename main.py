@@ -2,6 +2,7 @@ import subprocess
 import sounddevice as sd
 import numpy as np
 import sys
+import platform
 
 def callback(indata, outdata, frames, time, status):
     if status:
@@ -11,6 +12,10 @@ def callback(indata, outdata, frames, time, status):
     
 
 def main():
+    if platform.system() != "Darwin":
+        print("This script is only supported on macOS.")
+        return
+
     try:
         subprocess.run(["SwitchAudioSource"], capture_output=True, text=True)  # Ensure SwitchAudioSource is available
     except FileNotFoundError:
