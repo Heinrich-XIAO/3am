@@ -1,3 +1,4 @@
+import subprocess
 import sounddevice as sd
 import numpy as np
 import sys
@@ -5,14 +6,25 @@ import sys
 def callback(indata, outdata, frames, time, status):
     if status:
         print(status, file=sys.stderr)
-    print(frames, time)
-    outdata[:] = indata
+    # print(frames, time)
+    outdata[:] = indata * 1.0
     
 
 def main():
+    device = subprocess.run(["SwitchAudioSource", "-c"], capture_output=True, text=True).stdout.replace("\n", "")
+
+    devices = subprocess.run(["SwitchAudioSource", "-a"], capture_output=True, text=True).stdout.split("\n")
+    blackhole_device = [d for d in devices if "BlackHole" in d]
+    if not blackhole_device:
+        print("BlackHole not found. Install it blackhole according to its instructions: https://github.com/ExistentialAudio/BlackHole#installation-instructions or run `brew install blackhole-2ch` followed by a system restart.")
+        return
+    blackhole_device = blackhole_device[0]
+    print(f"Using BlackHole device: {blackhole_device}")
+
     try:
+        _ = subprocess.run(["SwitchAudioSource", "-s", blackhole_device], capture_output=True, text=True)
         with sd.Stream(
-            device=("BlackHole", "Built-in Output"),
+            device=("BlackHole 2ch", device),
             samplerate=48000,
             blocksize=512,
             dtype='float32',
@@ -23,8 +35,15 @@ def main():
             while True:
                 sd.sleep(1000)
     except ValueError as e:
+        subprocess.run(["SwitchAudioSource", "-s", device], capture_output=True, text=True)
         if "No input device matching 'BlackHole'" in str(e):
-            print("BlackHole not found. Install it blackhole according to its instructions: https://github.com/ExistentialAudio/BlackHole#installation-instructions")
+            print("BlackHole not found. Install it blackhole according to its instructions: https://github.com/ExistentialAudio/BlackHole#installation-instructions or run `brew install blackhole-2ch` followed by a system restart.")
+        else:
+            raise e
+    except:
+        subprocess.run(["SwitchAudioSource", "-s", device], capture_output=True, text=True)
+        raise
+    subprocess.run(["SwitchAudioSource", "-s", device], capture_output=True, text=True)
 
 if __name__ == "__main__":
     main()
