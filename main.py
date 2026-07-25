@@ -3,23 +3,25 @@ import sounddevice as sd
 import numpy as np
 import sys
 import platform
-import time
 
 MODULATION_RATE = 16.0 # 8, 16, 32 are optimal
 MODULATION_DEPTH = 0.3 # 0 to ~0.5
 
-start_time = time.time()
+## TODO: GET SAMPLE RATE FROM THE DEVICE INSTEAD OF HARD CODING IT
+PHASE_INC = MODULATION_RATE / 48000
 
-def callback(indata, outdata, _, __, status):
+_sample_counter = 0
+
+def callback(indata, outdata, frames, time, status):
+    global _sample_counter
     if status:
         print(status, file=sys.stderr)
-    phase = ((time.time() - start_time) * MODULATION_RATE) % 1.0    
+    t = np.arange(frames) + _sample_counter
+    phase = (t * PHASE_INC) % 1.0
     modulation = 1.0 + MODULATION_DEPTH * np.sin(2 * np.pi * phase)
 
-    # applyiong the modulation reduces the volume of the input signal by a lot, so we need to amplify it back.
-    amp_factor = 1.0 / (1.0 + MODULATION_DEPTH)
-
-    outdata[:] = indata * modulation * amp_factor
+    outdata[:] = indata * modulation[:, np.newaxis] * 0.95
+    _sample_counter += frames
 
 def main():
     if platform.system() != "Darwin":
