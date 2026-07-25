@@ -28,6 +28,10 @@ def callback(indata, outdata, frames, time, status):
 
     modulation = modulation_base * modulation_low * modulation_high
 
+    # --no-multi
+    if "--no-multi" in sys.argv:
+        modulation = modulation_base
+
     outdata[:] = indata * modulation[:, np.newaxis] * 0.95
     _sample_counter += frames
 
