@@ -3,12 +3,10 @@ import sounddevice as sd
 import numpy as np
 import sys
 import platform
+from select_options import Select
 
-MODULATION_RATE = 16.0 # 8, 16, 32 are optimal
-MODULATION_DEPTH = 0.3 # 0 to ~0.5
-
-## TODO: GET SAMPLE RATE FROM THE DEVICE INSTEAD OF HARD CODING IT
-PHASE_INC = MODULATION_RATE / 48000
+if __name__ != "__main__":
+    raise RuntimeError("This script is intended to be run as a standalone program, not imported as a module.")
 
 _sample_counter = 0
 
@@ -27,6 +25,25 @@ def main():
     if platform.system() != "Darwin":
         print("This script is only supported on macOS.")
         return
+    global MODULATION_RATE, MODULATION_DEPTH, PHASE_INC
+
+    choice=Select(["Focus (16Hz)", "Relax (8Hz)", "Meditation (6Hz)", "Sleep (.5Hz)"], prompt="What are you using this for?").run()
+    match choice:
+        case "Focus (16Hz)":
+            MODULATION_RATE = 16.0
+        case "Relax (8Hz)":
+            MODULATION_RATE = 8.0
+        case "Meditation (6Hz)":
+            MODULATION_RATE = 6.0
+        case "Sleep (.5Hz)":
+            MODULATION_RATE = 0.5
+        case _:
+            MODULATION_RATE = 16.0 # Default to focus
+    # https://brainfm.helpscoutdocs.com/article/16-science
+    MODULATION_DEPTH = 0.3 # 0.25 to 0.35 https://focusfast.org/focus/is-brain-fm-worth-it
+
+    ## TODO: GET SAMPLE RATE FROM THE DEVICE INSTEAD OF HARD CODING IT
+    PHASE_INC = MODULATION_RATE / 48000
 
     try:
         subprocess.run(["SwitchAudioSource"], capture_output=True, text=True)  # Ensure SwitchAudioSource is available
@@ -68,5 +85,4 @@ def main():
         raise
     subprocess.run(["SwitchAudioSource", "-s", device], capture_output=True, text=True)
 
-if __name__ == "__main__":
-    main()
+main()
