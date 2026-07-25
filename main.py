@@ -5,7 +5,7 @@ import sys
 import platform
 import time
 
-MODULATION_RATE = 8.0 # 8, 16, 32 are optimal
+MODULATION_RATE = 16.0 # 8, 16, 32 are optimal
 MODULATION_DEPTH = 0.3 # 0 to ~0.5
 
 start_time = time.time()
