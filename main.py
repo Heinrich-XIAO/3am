@@ -6,7 +6,7 @@ import platform
 import math
 from select_options import Select
 
-if __name__ != "__main__":
+if __name__ != "__main__" and __name__ != "main":
     raise RuntimeError("This script is intended to be run as a standalone program, not imported as a module.")
 
 _sample_counter = 0

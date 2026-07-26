@@ -9,3 +9,14 @@ dependencies = [
     "select-options>=1.1.1",
     "sounddevice>=0.5.5",
 ]
+
+[project.scripts]
+3am = "main:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["main"]
+
